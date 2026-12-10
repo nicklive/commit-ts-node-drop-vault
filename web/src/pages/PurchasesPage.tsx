@@ -1,4 +1,5 @@
 import { Button, Paper, Stack, Table, Text, Title } from '@mantine/core';
+import { useAuth } from '../auth';
 
 interface PurchasesPageProps {
   onLoginClick: () => void;
@@ -8,6 +9,7 @@ const COLUMNS = ['Offer', 'Game', 'Quantity', 'Total', 'Time', 'Status'];
 
 /** Layout only for now; real purchases are loaded in the My purchases step. */
 export function PurchasesPage({ onLoginClick }: PurchasesPageProps) {
+  const { player } = useAuth();
   return (
     <Stack>
       <Title order={2}>My purchases</Title>
@@ -24,12 +26,18 @@ export function PurchasesPage({ onLoginClick }: PurchasesPageProps) {
             <Table.Tbody>
               <Table.Tr>
                 <Table.Td colSpan={COLUMNS.length}>
-                  <Stack align="center" gap="xs" py="lg">
-                    <Text c="dimmed">Log in to see your purchases.</Text>
-                    <Button variant="light" onClick={onLoginClick}>
-                      Log in
-                    </Button>
-                  </Stack>
+                  {player ? (
+                    <Text c="dimmed" ta="center" py="lg">
+                      Purchases for {player.displayName} are loaded in the My purchases step.
+                    </Text>
+                  ) : (
+                    <Stack align="center" gap="xs" py="lg">
+                      <Text c="dimmed">Log in to see your purchases.</Text>
+                      <Button variant="light" onClick={onLoginClick}>
+                        Log in
+                      </Button>
+                    </Stack>
+                  )}
                 </Table.Td>
               </Table.Tr>
             </Table.Tbody>

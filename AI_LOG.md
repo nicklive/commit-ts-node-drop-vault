@@ -52,3 +52,7 @@ The main prompts given to Claude Code, in order. Local setup steps (git identity
 15. > proceed with the implementation
 
     Result: step 1 (layout) with Mantine: app shell, header tabs, credentials hint in the header and login modal, filter bar, skeleton offer cards, reservation panel and My purchases table as placeholders. Checked in the browser at narrow and desktop widths, in dark and light mode.
+
+16. > Yes, start step 2
+
+    Result: API client with server-time sync, auth context with session restore from localStorage, working login modal, user menu with logout. Found in the browser: a revoked token showed "session ended" twice (two in-flight requests); fixed by reacting only to a 401 for the current token. Toasts moved to the bottom so they no longer cover the header tabs.
