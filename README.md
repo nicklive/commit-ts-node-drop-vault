@@ -2,7 +2,7 @@
 
 A small store for limited in-game offer drops: players reserve units for a short window, and a purchase is confirmed only by the payment provider's webhook.
 
-> Work in progress: the inventory core, HTTP API, seed data and mock payment provider are done; the store UI comes next.
+> Work in progress: the inventory core, HTTP API, seed data and mock payment provider are done; the store UI layout (Mantine) is in place, and wiring it to the API comes next.
 
 ## Run it
 
@@ -20,10 +20,14 @@ The database lives in `server/data/dropvault.db` and is seeded on first start. D
 
 ## Test logins
 
-| Username | Password |
-|---|---|
-| `alice` | `alice-pass` |
-| `bob` | `bob-pass` |
+Two players are seeded on first start. There is no registration.
+
+| Player | Username | Password |
+|---|---|---|
+| Alice | `alice` | `alice-pass` |
+| Bob | `bob` | `bob-pass` |
+
+Log in as each one to check that a player only sees their own purchases. The login form in the app points to this section.
 
 ## Other commands
 
@@ -65,7 +69,7 @@ The database lives in `server/data/dropvault.db` and is seeded on first start. D
   - `src/inventory.ts`: reserve, expiry and webhook logic (the core)
   - `src/mock-provider.ts`: fake payment provider (pay page + webhook delivery over HTTP)
   - `test/no-oversell.test.ts`, `test/expiry-and-webhook.test.ts`: the two required proof tests
-- `web/`: React + TypeScript, Vite
+- `web/`: React + TypeScript, Vite, Mantine UI components
 
 ## What was cut
 

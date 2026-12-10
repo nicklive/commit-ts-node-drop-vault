@@ -36,3 +36,19 @@ The main prompts given to Claude Code, in order. Local setup steps (git identity
 10. > commit and proceed with the next step
 
     Result: HTTP API (login, offers with filters, reservations, My purchases, webhook), seed data (40 offers, 2 games, 2 players), mock payment provider with a pay page that delivers the webhook over HTTP, background sweeper. Checked in the browser: reserve, pay with double delivery, one confirmed order, other player sees nothing.
+
+11. > Commit current changes. Before proceed with UI - prepare a plan based on the library Mantine.
+
+12. > Adjust the plan
+
+    Chose: layout as the first step; scope review.
+
+13. > Change scope
+
+    Answer in the dialog: "What about users?" (Claude explained the login-only player model from the brief.)
+
+14. > Add test user's logins and passwords to the readme.md and add info component with the hint where to find credencials
+
+15. > proceed with the implementation
+
+    Result: step 1 (layout) with Mantine: app shell, header tabs, credentials hint in the header and login modal, filter bar, skeleton offer cards, reservation panel and My purchases table as placeholders. Checked in the browser at narrow and desktop widths, in dark and light mode.
