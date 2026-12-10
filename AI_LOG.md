@@ -56,3 +56,7 @@ The main prompts given to Claude Code, in order. Local setup steps (git identity
 16. > Yes, start step 2
 
     Result: API client with server-time sync, auth context with session restore from localStorage, working login modal, user menu with logout. Found in the browser: a revoked token showed "session ended" twice (two in-flight requests); fixed by reacting only to a 401 for the current token. Toasts moved to the bottom so they no longer cover the header tabs.
+
+17. > Yes, start step 3
+
+    Result: offer list from the API with search (debounced), game, category, opening date range and live-only filters; opening countdowns on server time; Reserve unlocks at zero; list refreshes every 5 s and right when the next drop opens. Checked in the browser: each filter, the empty state, and a drop opening (refetch 254 ms after opening). The React lint rule flagged setState in an effect; the fetch was restructured to set state only in promise callbacks.

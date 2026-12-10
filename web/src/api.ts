@@ -8,6 +8,36 @@ export interface Player {
   displayName: string;
 }
 
+export type Category = 'currency_pack' | 'skin' | 'bundle';
+
+export interface Offer {
+  id: string;
+  game: string;
+  name: string;
+  category: Category;
+  priceCents: number;
+  opensAt: number;
+  stock: number;
+  available: number;
+  status: 'upcoming' | 'live' | 'sold_out';
+}
+
+export interface OfferQuery {
+  search?: string;
+  game?: string;
+  category?: string;
+  opensFrom?: number;
+  opensTo?: number;
+  live?: boolean;
+}
+
+export interface Meta {
+  games: string[];
+  categories: Category[];
+  holdMinutes: number;
+  serverNow: number;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -109,4 +139,16 @@ export const api = {
     }),
   logout: () => apiRequest<void>('/api/logout', { method: 'POST' }),
   me: () => apiRequest<{ player: Player }>('/api/me'),
+  meta: () => apiRequest<Meta>('/api/meta'),
+  offers: (query: OfferQuery) => {
+    const params = new URLSearchParams();
+    if (query.search) params.set('search', query.search);
+    if (query.game) params.set('game', query.game);
+    if (query.category) params.set('category', query.category);
+    if (query.opensFrom !== undefined) params.set('opensFrom', String(query.opensFrom));
+    if (query.opensTo !== undefined) params.set('opensTo', String(query.opensTo));
+    if (query.live) params.set('live', 'true');
+    const qs = params.toString();
+    return apiRequest<{ offers: Offer[]; serverNow: number }>(`/api/offers${qs ? `?${qs}` : ''}`);
+  },
 };

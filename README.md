@@ -2,7 +2,7 @@
 
 A small store for limited in-game offer drops: players reserve units for a short window, and a purchase is confirmed only by the payment provider's webhook.
 
-> Work in progress: the inventory core, HTTP API, seed data and mock payment provider are done; the store UI layout (Mantine) and login are in place; the offer list, reservations and My purchases are wired to the API next.
+> Work in progress: the inventory core, HTTP API, seed data and mock payment provider are done; the store UI has login and a live offer list with filters and countdowns; reservations and My purchases are wired to the API next.
 
 ## Run it
 

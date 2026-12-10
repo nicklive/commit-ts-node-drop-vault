@@ -19,7 +19,7 @@ export function App() {
 
       <AppShell.Main>
         <Container size="xl" px={0}>
-          {view === 'offers' ? <OffersPage /> : <PurchasesPage onLoginClick={login.open} />}
+          {view === 'offers' ? <OffersPage onLoginClick={login.open} /> : <PurchasesPage onLoginClick={login.open} />}
         </Container>
       </AppShell.Main>
 
