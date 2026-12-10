@@ -14,3 +14,9 @@ The main prompts given to Claude Code, in order. Local setup steps (git identity
    - Late `succeeded` webhook: re-reserve, else refund
 
 3. > start
+
+## Session 1: scaffold
+
+4. > Start scaffold
+
+   Decision: better-sqlite3 failed to build (npm 11 blocks its install script), so the server uses the built-in `node:sqlite` instead.
