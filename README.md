@@ -2,7 +2,7 @@
 
 A small store for limited in-game offer drops: players reserve units for a short window, and a purchase is confirmed only by the payment provider's webhook.
 
-> Work in progress: the scaffold is in place; the inventory core, API and UI come next.
+> Work in progress: the inventory core and its tests are done; the API, mock payment provider and UI come next.
 
 ## Run it
 
