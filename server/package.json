@@ -6,7 +6,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/index.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "reset": "node -e \"for (const f of ['','-wal','-shm']) require('fs').rmSync('data/dropvault.db'+f,{force:true})\""
   },
   "dependencies": {
     "express": "^5.3.0"

@@ -28,7 +28,7 @@ Release is a conditional `UPDATE reservations SET status = 'expired' WHERE statu
 
 **Trade-off accepted:** every write path must remember to call `releaseExpired` first; the stored `reserved` counter can include overdue holds until the next write or sweep.
 
-_Status: lazy release is implemented and tested; the sweeper timer is not wired up yet (comes with the API)._
+The offer list and reservation status reads also release overdue holds first, so `available` never counts an expired hold. The sweeper runs every `SWEEP_SECONDS` (default 5) in `server/src/index.ts`.
 
 ## 3. Webhooks
 
@@ -40,7 +40,7 @@ _Status: lazy release is implemented and tested; the sweeper timer is not wired 
 - units still free → order `confirmed` (outcome `confirmed_late`);
 - units resold → order `refund_required`, stock untouched, never oversold.
 
-The webhook is acknowledged either way so the provider stops retrying; the player sees the order status in My purchases. A `failed` webhook releases an active hold; for an already expired hold it is ignored.
+Any well-formed webhook gets HTTP 200, even for an unknown reservation, so the provider stops retrying; a malformed one gets 400. The player sees the order status in My purchases. A `failed` webhook releases an active hold; for an already expired hold it is ignored.
 
 **Trade-off accepted:** a late payer may get a refund instead of the item, and the refund itself is out of scope (only recorded).
 

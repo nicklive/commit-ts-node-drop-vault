@@ -8,6 +8,8 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/api': `http://localhost:${process.env.API_PORT ?? 3001}`,
+      // The mock payment provider's pay page lives on the API server.
+      '/provider': `http://localhost:${process.env.API_PORT ?? 3001}`,
     },
   },
 });

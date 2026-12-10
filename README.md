@@ -2,7 +2,7 @@
 
 A small store for limited in-game offer drops: players reserve units for a short window, and a purchase is confirmed only by the payment provider's webhook.
 
-> Work in progress: the inventory core and its tests are done; the API, mock payment provider and UI come next.
+> Work in progress: the inventory core, HTTP API, seed data and mock payment provider are done; the store UI comes next.
 
 ## Run it
 
@@ -13,26 +13,60 @@ npm ci
 npm run dev
 ```
 
-- Web: http://localhost:5173
-- API: http://localhost:3001 (proxied from the web app under `/api`)
+- Web: http://localhost:5173 (also proxies `/api` and `/provider` to the server)
+- API: http://localhost:3001
+
+The database lives in `server/data/dropvault.db` and is seeded on first start. Drop opening times are relative to the seed time (several open 2–10 minutes after the first start). To reseed with fresh times, stop the server and run `npm run reset`.
+
+## Test logins
+
+| Username | Password |
+|---|---|
+| `alice` | `alice-pass` |
+| `bob` | `bob-pass` |
 
 ## Other commands
 
 | Command | What it does |
 |---|---|
-| `npm run test` | Server tests (Vitest) |
+| `npm run test` | Server tests (Vitest), including the two proof tests |
 | `npm run lint` | ESLint plus TypeScript type checks for server and web |
 | `npm run build` | Builds the server (`server/dist`) and web app (`web/dist`) |
+| `npm run reset` | Deletes the local database so the next start reseeds it |
+
+## Configuration
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RESERVATION_MINUTES` | `5` | How long a reservation holds its units |
+| `API_PORT` | `3001` | API server port (the Vite proxy uses it too) |
+| `DB_PATH` | `data/dropvault.db` | SQLite file, relative to `server/` (`:memory:` for no persistence) |
+| `SWEEP_SECONDS` | `5` | How often the background sweeper releases expired holds |
+| `WEBHOOK_URL` | `http://localhost:$API_PORT/api/webhooks/payments` | Where the mock provider sends webhooks |
+
+## API
+
+| Method and path | Auth | Purpose |
+|---|---|---|
+| `POST /api/login` | – | `{ username, password }` → `{ token, player }` |
+| `POST /api/logout` | Bearer | End the session |
+| `GET /api/me` | Bearer | Current player |
+| `GET /api/meta` | – | Games, categories, hold minutes, server time |
+| `GET /api/offers` | – | Query: `search`, `game`, `category`, `opensFrom`, `opensTo` (epoch ms), `live=true` |
+| `POST /api/reservations` | Bearer | `{ offerId, quantity: 1-3 }` → reservation and `paymentUrl` |
+| `GET /api/reservations/:id` | Bearer | Own reservation with status and order status |
+| `GET /api/purchases` | Bearer | Own orders: offer, quantity, time, status |
+| `POST /api/webhooks/payments` | – | Provider webhook `{ eventId, reservationId, status: succeeded \| failed }` |
+| `GET /provider/pay/:reservationId` | – | Mock provider pay page (succeed / fail, optional double delivery) |
 
 ## Layout
 
 - `server/`: Node + TypeScript, Express, SQLite via `node:sqlite`
+  - `src/inventory.ts`: reserve, expiry and webhook logic (the core)
+  - `src/mock-provider.ts`: fake payment provider (pay page + webhook delivery over HTTP)
+  - `test/no-oversell.test.ts`, `test/expiry-and-webhook.test.ts`: the two required proof tests
 - `web/`: React + TypeScript, Vite
-
-## Test logins
-
-_To be added with the seed data._
 
 ## What was cut
 
-_To be filled in before submission._
+_To be filled in before submission._ So far: no webhook signature check (optional in the brief), and sessions never expire.

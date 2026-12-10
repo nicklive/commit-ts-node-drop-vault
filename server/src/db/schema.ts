@@ -11,6 +11,18 @@ CREATE TABLE IF NOT EXISTS players (
   display_name TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS credentials (
+  player_id     TEXT PRIMARY KEY REFERENCES players (id),
+  password_hash TEXT NOT NULL
+);
+
+-- Stores a SHA-256 of the bearer token, never the token itself.
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  player_id  TEXT NOT NULL REFERENCES players (id),
+  created_at BIGINT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS offers (
   id          TEXT PRIMARY KEY,
   game        TEXT NOT NULL,

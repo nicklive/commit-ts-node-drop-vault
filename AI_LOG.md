@@ -30,3 +30,9 @@ The main prompts given to Claude Code, in order. Local setup steps (git identity
 8. > stop dev server and start work on the inventory core
 
    Result: schema with CHECK constraints, SQLite adapter behind a driver-neutral interface, controllable clock, reserve / lazy expiry / idempotent webhook, and the two proof tests. Each proof test was checked by breaking the code on purpose and confirming it fails.
+
+9. > after each time you finish - run dev server for checking
+
+10. > commit and proceed with the next step
+
+    Result: HTTP API (login, offers with filters, reservations, My purchases, webhook), seed data (40 offers, 2 games, 2 players), mock payment provider with a pay page that delivers the webhook over HTTP, background sweeper. Checked in the browser: reserve, pay with double delivery, one confirmed order, other player sees nothing.
