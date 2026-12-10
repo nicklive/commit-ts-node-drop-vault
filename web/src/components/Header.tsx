@@ -21,18 +21,29 @@ export function Header({ view, onViewChange, onLoginClick }: HeaderProps) {
 
   return (
     <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-      <Group gap="lg" wrap="nowrap">
+      <Group gap="sm" wrap="nowrap">
         <Title order={3} size="h4" style={{ whiteSpace: 'nowrap' }}>
-          DropVault Lite
+          DropVault
+          <Text span inherit visibleFrom="xs">
+            {' '}
+            Lite
+          </Text>
         </Title>
         <Tabs
           value={view}
           onChange={(value) => value && onViewChange(value as View)}
           variant="pills"
         >
-          <Tabs.List>
+          <Tabs.List style={{ flexWrap: 'nowrap' }}>
             <Tabs.Tab value="offers">Offers</Tabs.Tab>
-            <Tabs.Tab value="purchases">My purchases</Tabs.Tab>
+            <Tabs.Tab value="purchases">
+              <Text span inherit visibleFrom="xs">
+                My purchases
+              </Text>
+              <Text span inherit hiddenFrom="xs">
+                Purchases
+              </Text>
+            </Tabs.Tab>
           </Tabs.List>
         </Tabs>
       </Group>
@@ -44,13 +55,16 @@ export function Header({ view, onViewChange, onLoginClick }: HeaderProps) {
           <Menu.Target>
             <Button
               variant="subtle"
+              aria-label={`Account menu for ${player.displayName}`}
               leftSection={
                 <Avatar size="sm" color="indigo" radius="xl">
                   {player.displayName.charAt(0)}
                 </Avatar>
               }
             >
-              {player.displayName}
+              <Text span inherit visibleFrom="xs">
+                {player.displayName}
+              </Text>
             </Button>
           </Menu.Target>
           <Menu.Dropdown>

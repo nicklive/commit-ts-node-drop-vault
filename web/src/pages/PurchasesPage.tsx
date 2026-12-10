@@ -97,75 +97,75 @@ export function PurchasesPage({ onLoginClick }: PurchasesPageProps) {
         </Alert>
       )}
 
-      <Paper withBorder>
-        <Table.ScrollContainer minWidth={640}>
-          <Table striped highlightOnHover>
-            <Table.Thead>
-              <Table.Tr>
-                {COLUMNS.map((c) => (
-                  <Table.Th key={c}>{c}</Table.Th>
-                ))}
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {!player ? (
-                <MessageRow>
-                  <Text c="dimmed">Log in to see your purchases.</Text>
-                  <Button variant="light" onClick={onLoginClick}>
-                    Log in
-                  </Button>
-                </MessageRow>
-              ) : loading && rows.length === 0 ? (
-                Array.from({ length: 3 }, (_, i) => (
-                  <Table.Tr key={i}>
-                    {COLUMNS.map((c) => (
-                      <Table.Td key={c}>
-                        <Skeleton height={14} />
-                      </Table.Td>
-                    ))}
-                  </Table.Tr>
-                ))
-              ) : rows.length === 0 ? (
-                <MessageRow>
-                  <Text c="dimmed">No purchases yet. Reserve a live drop and pay to see it here.</Text>
-                </MessageRow>
-              ) : (
-                rows.map((p) => {
-                  const status = STATUS[p.status];
-                  return (
-                    <Table.Tr key={p.id}>
-                      <Table.Td fw={500}>{p.offerName}</Table.Td>
-                      <Table.Td>{p.game}</Table.Td>
-                      <Table.Td>{p.quantity}</Table.Td>
-                      <Table.Td>{formatPrice(p.totalCents)}</Table.Td>
-                      <Table.Td>{formatDateTime(p.createdAt)}</Table.Td>
-                      <Table.Td>
-                        <Tooltip label={status.hint} multiline w={260} withArrow>
-                          <Badge color={status.color} variant="light">
-                            {status.label}
-                          </Badge>
-                        </Tooltip>
-                      </Table.Td>
-                    </Table.Tr>
-                  );
-                })
-              )}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
-      </Paper>
+      {!player ? (
+        <MessageBox>
+          <Text c="dimmed">Log in to see your purchases.</Text>
+          <Button variant="light" onClick={onLoginClick}>
+            Log in
+          </Button>
+        </MessageBox>
+      ) : !loading && rows.length === 0 && !error ? (
+        <MessageBox>
+          <Text c="dimmed" ta="center">
+            No purchases yet. Reserve a live drop and pay to see it here.
+          </Text>
+        </MessageBox>
+      ) : (
+        <Paper withBorder>
+          <Table.ScrollContainer minWidth={640}>
+            <Table striped highlightOnHover>
+              <Table.Thead>
+                <Table.Tr>
+                  {COLUMNS.map((c) => (
+                    <Table.Th key={c}>{c}</Table.Th>
+                  ))}
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {loading && rows.length === 0
+                  ? Array.from({ length: 3 }, (_, i) => (
+                      <Table.Tr key={i}>
+                        {COLUMNS.map((c) => (
+                          <Table.Td key={c}>
+                            <Skeleton height={14} />
+                          </Table.Td>
+                        ))}
+                      </Table.Tr>
+                    ))
+                  : rows.map((p) => {
+                      const status = STATUS[p.status];
+                      return (
+                        <Table.Tr key={p.id}>
+                          <Table.Td fw={500}>{p.offerName}</Table.Td>
+                          <Table.Td>{p.game}</Table.Td>
+                          <Table.Td>{p.quantity}</Table.Td>
+                          <Table.Td>{formatPrice(p.totalCents)}</Table.Td>
+                          <Table.Td>{formatDateTime(p.createdAt)}</Table.Td>
+                          <Table.Td>
+                            <Tooltip label={status.hint} multiline w={260} withArrow>
+                              <Badge color={status.color} variant="light">
+                                {status.label}
+                              </Badge>
+                            </Tooltip>
+                          </Table.Td>
+                        </Table.Tr>
+                      );
+                    })}
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        </Paper>
+      )}
     </Stack>
   );
 }
 
-function MessageRow({ children }: { children: ReactNode }) {
+function MessageBox({ children }: { children: ReactNode }) {
   return (
-    <Table.Tr>
-      <Table.Td colSpan={COLUMNS.length}>
-        <Stack align="center" gap="xs" py="lg">
-          {children}
-        </Stack>
-      </Table.Td>
-    </Table.Tr>
+    <Paper withBorder p="xl">
+      <Stack align="center" gap="xs">
+        {children}
+      </Stack>
+    </Paper>
   );
 }
