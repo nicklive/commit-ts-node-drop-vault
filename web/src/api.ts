@@ -42,6 +42,16 @@ export interface ReservationView {
   orderStatus: 'confirmed' | 'refund_required' | null;
 }
 
+export interface Purchase {
+  id: string;
+  offerName: string;
+  game: string;
+  quantity: number;
+  totalCents: number;
+  status: 'confirmed' | 'refund_required';
+  createdAt: number;
+}
+
 export interface Meta {
   games: string[];
   categories: Category[];
@@ -167,6 +177,7 @@ export const api = {
       '/api/reservations',
       { method: 'POST', body: { offerId, quantity } },
     ),
+  purchases: () => apiRequest<{ purchases: Purchase[] }>('/api/purchases'),
   reservation: (id: string) =>
     apiRequest<{ reservation: ReservationView }>(`/api/reservations/${encodeURIComponent(id)}`),
 };
