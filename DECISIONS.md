@@ -46,4 +46,16 @@ Any well-formed webhook gets HTTP 200, even for an unknown reservation, so the p
 
 ## AI workflow
 
-_To be completed._ Example where Claude was wrong: the first scaffold read the generic `PORT` environment variable for the API. When the app was run in a preview tool that sets `PORT` for the web server, the API took the web port and the page showed "Cannot GET /". Running the real UI caught it; the API now reads `API_PORT`, and Vite uses `strictPort` so a port clash fails loudly.
+**Setup.** Claude Code ran in the repo with `CLAUDE.md` as its standing rules: follow the brief, bare scaffold only, inventory correctness first, a purchase is confirmed only by the webhook, explain core changes and their trade-offs before making them, and never claim something works without checking it. A few working rules were added during the session as Claude Code memory notes: keep `AI_LOG.md` free of personal details, add no co-author trailer to commits, and start the dev server and check the app in a browser at the end of every step.
+
+**How the work was run.**
+1. Planning only, no code: Claude turned the brief into a checklist and laid out options for the three decisions. I chose each option (for example "SQLite now, but keep the SQL Postgres-compatible").
+2. Built in small steps, each ending with tests, lint, build, a check in the browser pane, and a commit: scaffold → inventory core with the two proof tests → HTTP API and mock provider → UI (layout, login, offer list, checkout, purchases).
+3. The core was tested before any UI existed. To show the proof tests can actually fail, Claude broke the core on purpose and reverted each break afterwards: removing the stock condition (with the database CHECK also disabled) let the 200-parallel test oversell; removing the event-id dedupe and the unique order per reservation made the duplicate-webhook tests fail; disabling lazy expiry made the expiry tests fail. With only the app-level stock condition removed, the database CHECK constraint still stopped the oversell.
+4. Every UI step was checked by clicking through the real app, not just by type checks: double webhook delivery, decline, a 30-second hold expiring, a late payment after the units were resold, and two players kept apart.
+
+**Where Claude was wrong.** The first scaffold read the generic `PORT` environment variable for the API. The browser preview tool sets `PORT` for the web server, so the API took the web port, Vite moved to another port, and the page showed "Cannot GET /". Type checks and tests passed; only running the real UI caught it. The API now reads `API_PORT`, the Vite proxy uses the same variable, and Vite uses `strictPort` so a port clash fails loudly instead of moving silently.
+
+Smaller misses caught the same way:
+- Two in-flight requests both got a 401 after a reset and showed the "session ended" message twice. Now only the request that used the current token reports it.
+- A first version of the offer list hook set React state directly in an effect, which the React hooks lint rule rejected. It was restructured so state changes only when a response arrives.

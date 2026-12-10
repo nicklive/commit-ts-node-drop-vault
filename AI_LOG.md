@@ -68,3 +68,7 @@ The main prompts given to Claude Code, in order. Local setup steps (git identity
 19. > Yes, start step 5
 
     Result: My purchases table (offer, game, quantity, total, time, status badge with an explanation tooltip for refund required), loading skeleton, empty and logged-out states, refresh button. The page never sends a player id; the server returns only the logged-in player's orders. Checked in the browser: Alice sees her confirmed and refund-required orders, Bob sees only his own, logging out and back in swaps the rows, and the table scrolls on a phone-width screen.
+
+20. > Yes, start step 6
+
+    Result: end-to-end check on a freshly reset database. Checked in the browser: 40 offers across 2 games and 3 categories; a drop opened on its countdown and became reservable; an early reserve was refused by the server (409) and 4 units were refused (400); Alice bought 3 units with the webhook delivered three times and got one order; Bob reserved the last 2 units and declined, and the units went back to stock; Bob saw no purchases and got 404 on Alice's reservation. Fixed the header and the empty purchases state on phone-width screens. Finished README ("What was cut") and the DECISIONS.md AI workflow section.

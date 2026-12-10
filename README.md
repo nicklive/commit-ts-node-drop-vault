@@ -2,7 +2,7 @@
 
 A small store for limited in-game offer drops: players reserve units for a short window, and a purchase is confirmed only by the payment provider's webhook.
 
-> Work in progress: the inventory core, HTTP API, seed data and mock payment provider are done; the store UI has login, a live offer list with filters and countdowns, the full reserve → pay → webhook flow, and a My purchases page. Remaining: final end-to-end pass and docs.
+Everything in the brief's "Must work" list is implemented: offers with filters and countdowns, 1–3 unit holds with expiry, a mock payment provider whose webhook confirms the purchase, idempotent webhooks, login with two seeded players, and My purchases. The two proof tests are in `server/test/`.
 
 ## Run it
 
@@ -85,4 +85,19 @@ Log in as each one to check that a player only sees their own purchases. The log
 
 ## What was cut
 
-_To be filled in before submission._ So far: no webhook signature check (optional in the brief), and sessions never expire.
+Kept out to stay inside the time box. The inventory rules are not affected by any of these.
+
+- **Webhook signature check** (optional in the brief): the webhook endpoint trusts any well-formed request. A real provider's signed payload (HMAC over the body) would be checked before the transaction.
+- **Real refunds:** a late payment for units that were resold is recorded as `refund_required`; nothing is actually refunded.
+- **Postgres adapter:** the SQL and the `Db` interface are written for Postgres, but only the SQLite adapter exists, and the 200-parallel test runs on SQLite (see DECISIONS.md, decision 1).
+- **One hold per player** is only a UI rule. The server accepts several holds per player; a per-player limit (optional in the brief) is not enforced.
+- **Live stock push:** the offer list polls every 5 seconds instead of using SSE or WebSockets.
+- **Sessions:** tokens never expire and are kept in `localStorage`. There is no registration, password reset or rate limiting.
+- **Mock provider state** (which pay pages were used) is in memory and lost on restart. Reservations and orders are in the database and are not affected.
+- **Frontend tests:** the UI was checked by hand in a browser; automated tests cover the server only.
+- **Optional extras:** QR receipt, admin page, caching notes for a live drop.
+- **Production serving:** `npm run build` produces both apps, but there is no single production server that serves `web/dist` together with the API. The demo runs with `npm run dev`.
+
+## Disclosure
+
+_To be filled in by the author:_ whether any scoring criteria or review notes were seen before or during the task.
