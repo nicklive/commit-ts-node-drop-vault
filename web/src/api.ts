@@ -31,6 +31,17 @@ export interface OfferQuery {
   live?: boolean;
 }
 
+export interface ReservationView {
+  id: string;
+  offerId: string;
+  offerName: string;
+  quantity: number;
+  totalCents: number;
+  status: 'active' | 'paid' | 'expired' | 'failed';
+  expiresAt: number;
+  orderStatus: 'confirmed' | 'refund_required' | null;
+}
+
 export interface Meta {
   games: string[];
   categories: Category[];
@@ -151,4 +162,11 @@ export const api = {
     const qs = params.toString();
     return apiRequest<{ offers: Offer[]; serverNow: number }>(`/api/offers${qs ? `?${qs}` : ''}`);
   },
+  reserve: (offerId: string, quantity: number) =>
+    apiRequest<{ reservation: { id: string; expiresAt: number }; paymentUrl: string }>(
+      '/api/reservations',
+      { method: 'POST', body: { offerId, quantity } },
+    ),
+  reservation: (id: string) =>
+    apiRequest<{ reservation: ReservationView }>(`/api/reservations/${encodeURIComponent(id)}`),
 };

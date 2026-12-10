@@ -60,3 +60,7 @@ The main prompts given to Claude Code, in order. Local setup steps (git identity
 17. > Yes, start step 3
 
     Result: offer list from the API with search (debounced), game, category, opening date range and live-only filters; opening countdowns on server time; Reserve unlocks at zero; list refreshes every 5 s and right when the next drop opens. Checked in the browser: each filter, the empty state, and a drop opening (refetch 254 ms after opening). The React lint rule flagged setState in an effect; the fetch was restructured to set state only in promise callbacks.
+
+18. > Yes, start step 4
+
+    Result: reserve from offer cards, reservation panel with hold countdown and Pay, MockPay round trip, "waiting for payment confirmation" state that polls the server, and final states (confirmed, declined, expired, payment too late / refund). Checked in the browser: success with double delivery (one order), return URL without payment stays waiting until a webhook arrives, decline releases units, a 30-second hold expires and returns stock, and a late payment after the units were resold shows refund required.

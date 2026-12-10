@@ -3,17 +3,19 @@ import { Alert, Box, Button, Grid, Group, SimpleGrid, Stack, Text } from '@manti
 import { useDebouncedValue } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import dayjs from 'dayjs';
-import { api, type Offer, type OfferQuery } from '../api';
+import { api, ApiError, type Offer, type OfferQuery } from '../api';
 import { useAuth } from '../auth';
 import { OfferCard } from '../components/OfferCard';
 import { OfferCardSkeleton } from '../components/OfferCardSkeleton';
 import { EMPTY_FILTERS, OfferFilters, type FilterValues } from '../components/OfferFilters';
 import { ReservationPanel } from '../components/ReservationPanel';
+import { useCurrentReservation } from '../hooks/useCurrentReservation';
 import { useOffers } from '../hooks/useOffers';
 import { useServerNow } from '../time';
 
 interface OffersPageProps {
   onLoginClick: () => void;
+  onShowPurchases: () => void;
 }
 
 /** Turns form values into API query params (date range → local day bounds). */
@@ -30,32 +32,57 @@ function toQuery(f: FilterValues, search: string): OfferQuery {
   };
 }
 
-export function OffersPage({ onLoginClick }: OffersPageProps) {
+export function OffersPage({ onLoginClick, onShowPurchases }: OffersPageProps) {
   const { player } = useAuth();
   const [filters, setFilters] = useState<FilterValues>(EMPTY_FILTERS);
   const [debouncedSearch] = useDebouncedValue(filters.search, 300);
   const query = useMemo(() => toQuery(filters, debouncedSearch), [filters, debouncedSearch]);
-  const { offers, loading, error } = useOffers(query);
+  const { offers, loading, error, reload } = useOffers(query);
   const now = useServerNow();
+  const current = useCurrentReservation(player?.id ?? null);
+  const [reservingId, setReservingId] = useState<string | null>(null);
 
   const [games, setGames] = useState<string[]>([]);
+  const [holdMs, setHoldMs] = useState<number | null>(null);
   useEffect(() => {
-    api
-      .meta()
-      .then((m) => setGames(m.games))
-      .catch(() => undefined);
+    api.meta().then(
+      (m) => {
+        setGames(m.games);
+        setHoldMs(m.holdMinutes * 60_000);
+      },
+      () => undefined,
+    );
   }, []);
 
-  // Wired up in the reservation step.
-  function handleReserve(offer: Offer, quantity: number) {
-    notifications.show({
-      message: `Reserving ${quantity} × ${offer.name} is connected in the next step.`,
-    });
+  // A hold ending or a payment changes stock: refresh the list.
+  const reservationStatus = current.reservation?.status;
+  useEffect(() => {
+    if (reservationStatus && reservationStatus !== 'active') reload();
+  }, [reservationStatus, reload]);
+
+  async function handleReserve(offer: Offer, quantity: number) {
+    setReservingId(offer.id);
+    try {
+      await current.reserve(offer.id, quantity);
+      notifications.show({
+        color: 'teal',
+        message: `Holding ${quantity} × ${offer.name}. Pay before the timer runs out.`,
+      });
+    } catch (err) {
+      notifications.show({
+        color: 'red',
+        title: 'Could not reserve',
+        message: err instanceof ApiError ? err.message : 'Something went wrong',
+      });
+    } finally {
+      setReservingId(null);
+      reload();
+    }
   }
 
   return (
     <Grid gap="md">
-      <Grid.Col span={{ base: 12, md: 8, lg: 9 }}>
+      <Grid.Col span={{ base: 12, md: 8, lg: 9 }} order={{ base: 2, md: 1 }}>
         <Stack>
           <OfferFilters value={filters} onChange={setFilters} games={games} />
 
@@ -96,6 +123,8 @@ export function OffersPage({ onLoginClick }: OffersPageProps) {
                     offer={offer}
                     now={now}
                     loggedIn={player !== null}
+                    blockedReason={current.hasActiveHold ? 'Finish your current hold first' : undefined}
+                    reserving={reservingId === offer.id}
                     onReserve={handleReserve}
                     onLoginClick={onLoginClick}
                   />
@@ -106,10 +135,19 @@ export function OffersPage({ onLoginClick }: OffersPageProps) {
         </Stack>
       </Grid.Col>
 
-      <Grid.Col span={{ base: 12, md: 4, lg: 3 }}>
-        {/* Stays in view while scrolling the offer list on wide screens. */}
+      {/* On narrow screens the reservation shows above the list, where it is seen. */}
+      <Grid.Col span={{ base: 12, md: 4, lg: 3 }} order={{ base: 1, md: 2 }}>
         <Box pos="sticky" top={80}>
-          <ReservationPanel />
+          <ReservationPanel
+            reservation={current.reservation}
+            loading={current.loading}
+            awaitingPayment={current.awaitingPayment}
+            holdMs={holdMs}
+            now={now}
+            onPay={current.pay}
+            onDismiss={current.dismiss}
+            onShowPurchases={onShowPurchases}
+          />
         </Box>
       </Grid.Col>
     </Grid>

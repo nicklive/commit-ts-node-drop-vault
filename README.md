@@ -2,7 +2,7 @@
 
 A small store for limited in-game offer drops: players reserve units for a short window, and a purchase is confirmed only by the payment provider's webhook.
 
-> Work in progress: the inventory core, HTTP API, seed data and mock payment provider are done; the store UI has login and a live offer list with filters and countdowns; reservations and My purchases are wired to the API next.
+> Work in progress: the inventory core, HTTP API, seed data and mock payment provider are done; the store UI has login, a live offer list with filters and countdowns, and the full reserve → pay → webhook flow. The My purchases page is wired to the API next.
 
 ## Run it
 
@@ -17,6 +17,18 @@ npm run dev
 - API: http://localhost:3001
 
 The database lives in `server/data/dropvault.db` and is seeded on first start. Drop opening times are relative to the seed time (several open 2–10 minutes after the first start). To reseed with fresh times, stop the server and run `npm run reset`.
+
+To watch a hold expire without waiting 5 minutes, start with a 30-second hold:
+
+```bash
+RESERVATION_MINUTES=0.5 npm run dev
+```
+
+### Trying the checkout
+
+1. Log in, pick a live drop, choose 1–3 units and press **Reserve**. The panel on the right shows the hold countdown.
+2. Press **Pay** to open the MockPay page. Choose **Pay (succeed)** or **Decline (fail)**; tick "Deliver the webhook twice" to send a duplicate.
+3. Back in the store, the panel waits for the server: the purchase counts only once the provider's webhook has been processed, never because the browser came back. One player can hold one reservation at a time in the UI.
 
 ## Test logins
 

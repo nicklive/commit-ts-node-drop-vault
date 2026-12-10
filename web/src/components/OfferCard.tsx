@@ -12,11 +12,16 @@ interface OfferCardProps {
   /** Current server time, shared by all cards so they tick together. */
   now: number;
   loggedIn: boolean;
+  /** Set while the player already holds a reservation (one at a time in the UI). */
+  blockedReason?: string;
+  /** True while a reserve request for this card is in flight. */
+  reserving?: boolean;
   onReserve: (offer: Offer, quantity: number) => void;
   onLoginClick: () => void;
 }
 
-export function OfferCard({ offer, now, loggedIn, onReserve, onLoginClick }: OfferCardProps) {
+export function OfferCard(props: OfferCardProps) {
+  const { offer, now, loggedIn, blockedReason, reserving, onReserve, onLoginClick } = props;
   const [quantity, setQuantity] = useState('1');
 
   // Opening is judged against server time locally, so the button unlocks at
@@ -79,7 +84,7 @@ export function OfferCard({ offer, now, loggedIn, onReserve, onLoginClick }: Off
         )}
 
         <Stack gap="xs" mt="auto">
-          {!upcoming && !soldOut && loggedIn && (
+          {!upcoming && !soldOut && loggedIn && !blockedReason && (
             <SegmentedControl
               fullWidth
               size="xs"
@@ -101,8 +106,10 @@ export function OfferCard({ offer, now, loggedIn, onReserve, onLoginClick }: Off
             <Button variant="light" onClick={onLoginClick}>
               Log in to reserve
             </Button>
+          ) : blockedReason ? (
+            <Button disabled>{blockedReason}</Button>
           ) : (
-            <Button onClick={() => onReserve(offer, qty)}>
+            <Button loading={reserving} onClick={() => onReserve(offer, qty)}>
               Reserve {qty} · {formatPrice(offer.priceCents * qty)}
             </Button>
           )}

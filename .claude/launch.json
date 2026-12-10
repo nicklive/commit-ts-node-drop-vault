@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 5173
+    },
+    {
+      "name": "dropvault-dev-short-hold",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["RESERVATION_MINUTES=0.5", "npm", "run", "dev"],
+      "port": 5173
     }
   ]
 }
