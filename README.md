@@ -97,7 +97,3 @@ Kept out to stay inside the time box. The inventory rules are not affected by an
 - **Frontend tests:** the UI was checked by hand in a browser; automated tests cover the server only.
 - **Optional extras:** QR receipt, admin page, caching notes for a live drop.
 - **Production serving:** `npm run build` produces both apps, but there is no single production server that serves `web/dist` together with the API. The demo runs with `npm run dev`.
-
-## Disclosure
-
-_To be filled in by the author:_ whether any scoring criteria or review notes were seen before or during the task.

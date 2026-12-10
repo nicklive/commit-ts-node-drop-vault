@@ -72,3 +72,7 @@ The main prompts given to Claude Code, in order. Local setup steps (git identity
 20. > Yes, start step 6
 
     Result: end-to-end check on a freshly reset database. Checked in the browser: 40 offers across 2 games and 3 categories; a drop opened on its countdown and became reservable; an early reserve was refused by the server (409) and 4 units were refused (400); Alice bought 3 units with the webhook delivered three times and got one order; Bob reserved the last 2 units and declined, and the units went back to stock; Bob saw no purchases and got 404 on Alice's reservation. Fixed the header and the empty purchases state on phone-width screens. Finished README ("What was cut") and the DECISIONS.md AI workflow section.
+
+21. > no disclosures. remove that section
+
+    Result: removed the Disclosure placeholder from README.md.
